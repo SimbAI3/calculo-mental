@@ -1,7 +1,8 @@
 (function(){
 const $=s=>document.querySelector(s),app=$('#app');
-let S={done:{},stars:{},xp:0,streak:0,last:'',sound:true,best:0};
+let S={done:{},stars:{},xp:0,streak:0,last:'',sound:true,best:0,dg:{coins:0,atk:0,hp:0,pots:0,clears:{}}};
 try{const j=localStorage.getItem('calcmental');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
+S.dg=Object.assign({coins:0,atk:0,hp:0,pots:0,clears:{}},S.dg||{});
 const save=()=>{try{localStorage.setItem('calcmental',JSON.stringify(S))}catch(e){}};
 const dayStr=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 const COL=['#58cc02','#1cb0f6','#ff9600','#ce82ff','#ff4b4b','#00a98f'];
@@ -80,10 +81,10 @@ function head(){
 function bindTop(){const b=$('#snd');if(b)b.onclick=()=>{S.sound=!S.sound;save();b.textContent=S.sound?'🔊':'🔇';sfx.tap()}}
 
 function home(){
- stopT();G=null;
+ stopT();G=null;window.DG&&DG.reset();
  const cur=flat.findIndex(l=>!S.done[l.id]),rushOk=Object.keys(S.done).length>0;
  let h=head()+`<div class="main"><h1 class="enter">Cálculo Mental</h1><p class="sub enter">Un truco a la vez. Termina una lección para abrir la siguiente.</p>
- <div class="tabs"><button class="${tab=='ruta'?'on':''}" data-tab="ruta">🗺️ Ruta</button><button class="${tab=='trucos'?'on':''}" data-tab="trucos">📒 Trucos</button></div>`;
+ <div class="tabs"><button class="${tab=='ruta'?'on':''}" data-tab="ruta">🗺️ Ruta</button><button class="${tab=='trucos'?'on':''}" data-tab="trucos">📒 Trucos</button><button class="${tab=='dg'?'on':''}" data-tab="dg">⚔️ Mazmorra</button></div>`;
  if(tab=='ruta'){
   h+=`<button class="rush ${rushOk?'':'off'}" id="rush" ${rushOk?'':'disabled'}><div class="ri">⚡</div><div><b>Modo Relámpago</b><span>${rushOk?`60 segundos · sin parar · récord ${S.best}`:'Termina tu primera lección para abrirlo'}</span></div></button>`;
   UNITS.forEach((u,ui)=>{
@@ -93,6 +94,8 @@ function home(){
     const i=flat.indexOf(l),ok=unlocked(i),d=!!S.done[l.id],isCur=i===cur;
     h+=`<button class="node ${ok?'':'lock'} ${d?'done':''} ${isCur?'cur':''} ${l.boss?'boss':''}" style="${l.boss?'--c:#ff4b4b;':''}--o:${OFF[li%OFF.length]}px" data-l="${i}" ${ok?'':'disabled'}>${isCur?`<div class="bubble">${l.boss?'¡JEFE!':'¡EMPIEZA!'}</div>`:''}<div class="circle">${!ok?'🔒':d?(l.boss?'🏆':'✔️'):l.emoji}</div><b>${l.name}</b><span class="stars">${d?starsHtml(S.stars[l.id]||1):''}</span></button>`});
    h+='</div></section>'});
+ }else if(tab=='dg'){
+  h+=window.DG?DG.tabHtml():'';
  }else{
   flat.filter(l=>!l.boss).forEach((l,i)=>{h+=`<div class="tip" style="border-left-color:${COL[l.ui%COL.length]};animation-delay:${Math.min(i,8)*40}ms"><div class="t" style="color:${COL[l.ui%COL.length]}">${l.unit.name}</div><h2>${l.tip.t}</h2><p>${l.tip.p}</p><div class="ex">${l.tip.ex}</div></div>`});
  }
@@ -100,6 +103,7 @@ function home(){
  bindTop();
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sfx.tap();home()});
  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sfx.tap();showTip(+b.dataset.l)});
+ if(tab=='dg'&&window.DG)DG.bind(app);
  const r=$('#rush');if(r&&rushOk)r.onclick=()=>{sfx.tap();rushStart()};
  const cn=$('.node.cur');if(cn&&tab=='ruta')setTimeout(()=>cn.scrollIntoView({block:'center',behavior:'smooth'}),150);
  else window.scrollTo(0,0);
@@ -275,5 +279,6 @@ addEventListener('keydown',e=>{
  else if(e.key==='-')key('-');
 });
 
+window.CM={S,save,sfx,buzz,confetti,pick,shuffle,choices,home,head,bindTop,stopT,setT:(f,ms)=>{stopT();T=setInterval(f,ms)},app,flat,UNITS,COL,countUp,touchStreak,clearG:()=>{G=null}};
 home();
 })();
