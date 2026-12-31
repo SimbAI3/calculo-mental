@@ -14,6 +14,12 @@ UNITS.push({id:'sum',emoji:'➕',name:'Suma relámpago',desc:'Sumar rápido sin 
  gen(){const r=R(1,3),n=R(3,9)*10-r,a=R(31,88);return{q:`${a} + ${n}`,a:a+n,e:`${n} es casi ${n+r}. ${a} + ${n+r} = ${a+n+r}, menos ${r} = ${a+n}.`}}}
 ]});
 UNITS.push({id:'res',emoji:'➖',name:'Resta inteligente',desc:'Restar sin pedir prestado',lessons:[
+{id:'r0',emoji:'🧊',name:'Restas sin llevar',
+ tip:{t:'Truco: resta decenas con decenas y unidades con unidades',p:'Cuando cada cifra de arriba es mayor que la de abajo, resta columna por columna. Sin pedir prestado, cero estrés.',ex:'68 − 23 → 60−20 = 40 y 8−3 = 5 → 45<br>97 − 51 → 90−50 = 40 y 7−1 = 6 → 46'},
+ gen(){const t1=R(3,9),t2=R(1,t1-1),u1=R(2,9),u2=R(1,u1-1);const a=t1*10+u1,b=t2*10+u2;return{q:`${a} − ${b}`,a:a-b,e:`Decenas: ${t1*10} − ${t2*10} = ${(t1-t2)*10}. Unidades: ${u1} − ${u2} = ${u1-u2}. Juntas: ${a-b}.`}}},
+{id:'r05',emoji:'🌉',name:'Pasando la decena',
+ tip:{t:'Truco: baja hasta la decena y sigue',p:'Para 13 − 5: baja 3 para llegar a 10, y a lo que falta (2 más) réstalo de 10: queda 8. Es un puente en dos pasos.',ex:'13 − 5 → 13−3 = 10 → 10−2 = 8<br>16 − 9 → 16−6 = 10 → 10−3 = 7<br>42 − 7 → 42−2 = 40 → 40−5 = 35'},
+ gen(){const big=R(0,1),u=R(1,8),a=big?R(2,8)*10+u:10+u,b=R(u+1,9);return{q:`${a} − ${b}`,a:a-b,e:`Baja ${u} para llegar a ${a-u}. Todavía faltan ${b-u}: ${a-u} − ${b-u} = ${a-b}.`}}},
 {id:'r1',emoji:'🪜',name:'Cuenta hacia arriba',
  tip:{t:'Truco: restar es sumar al revés',p:'Para 52 − 47, no restes: pregunta «¿cuánto le falta a 47 para llegar a 52?». Sube de 47 a 50 (3) y de 50 a 52 (2): 5.',ex:'52 − 47 → 47→50 (+3), 50→52 (+2) = 5<br>100 − 63 → 63→70 (+7), 70→100 (+30) = 37'},
  gen(){const b=R(18,78),d=R(4,19);return{q:`${b+d} − ${b}`,a:d,e:`¿Cuánto falta de ${b} a ${b+d}? Faltan ${d}.`}}},
